@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Remember what you did? &mdash; CAMP</title>
+  <meta name="description" content="Remember what you did? Learning Behavioral Memories for Partially Observable Object Manipulation. CAMP: Compressed Action Memory Policy.">
+  <meta name="keywords" content="CAMP, behavioral memory, partial observability, robot manipulation, imitation learning, diffusion policy">
+  <meta name="theme-color" content="#f6f7fa">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://robo-camp.github.io/">
+  <meta property="og:title" content="Remember what you did? &mdash; CAMP">
+  <meta property="og:description" content="Learning Behavioral Memories for Partially Observable Object Manipulation. CAMP compresses the robot&rsquo;s own action history into a behavioral memory.">
+  <meta property="og:image" content="https://robo-camp.github.io/static/images/teaser.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" type="image/svg+xml" href="./static/images/favicon.svg">
+
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+
+  <link rel="stylesheet" href="./static/css/site.css">
+  <script>document.documentElement.classList.add('js');</script>
+  <script defer src="./static/js/site.js"></script>
+  <script defer src="./static/js/pusht-demo.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#overview">Skip to content</a>
+
+<header class="topbar" id="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#top"><img src="./static/images/favicon.svg" alt=""><span class="brand-name">CAMP<span class="brand-full"><span class="brand-colon">:</span> <b>C</b>ompressed <b>A</b>ction <b>M</b>emory <b>P</b>olicy</span></span></a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#abstract">Abstract</a>
+      <a href="#method">Method</a>
+      <a href="#try-it">Demo</a>
+      <a href="#simulation">Simulation</a>
+      <a href="#real-robot">Real Robot</a>
+      <a href="#conclusion">Conclusion</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- Hero -->
+<section class="hero" id="top">
+  <div class="hero-bg" aria-hidden="true"></div>
+
+  <div class="wrap hero-inner">
+    <h1 class="title">
+      <span class="title-hook">Remember what you did?:</span>
+      <span class="title-main">Learning Behavioral Memories for Partially Observable Object Manipulation</span>
+    </h1>
+
+    <!-- TODO: replace with author list (anonymized for review) -->
+    <div class="hero-meta">
+      <span class="authors">Anonymous Authors</span>
+    </div>
+
+    <div class="hero-actions">
+      <a class="btn btn-ghost" href="#try-it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:19px;height:19px"><path d="M9.5 9.5l4.6 11 1.6-4.7 4.8-1.7z" fill="currentColor" stroke-width="1.6"/><path d="M8.2 2.6l.5 2.6M2.6 8.2l2.6.5M14.2 4l-1.8 1.8M4 14.2l1.8-1.8"/></svg>Try the demo</a>
+      <a class="btn btn-ghost" href="https://github.com/robo-camp/CAMP" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Code</a>
+      <a class="btn btn-ghost" href="https://huggingface.co/datasets/robo-camp/Memory-T-Bench" target="_blank" rel="noopener"><img class="hf-logo" src="./static/images/hf-logo.svg" alt="" width="19" height="18">Memory-T-Bench</a>
+      <a class="btn btn-ghost" href="https://huggingface.co/datasets/robo-camp/Memory-Manip-Bench" target="_blank" rel="noopener"><img class="hf-logo" src="./static/images/hf-logo.svg" alt="" width="19" height="18">Memory-Manip-Bench</a>
+      <a class="btn btn-ghost" href="https://huggingface.co/robo-camp/CAMP-RMBench-Checkpoints" target="_blank" rel="noopener"><img class="hf-logo" src="./static/images/hf-logo.svg" alt="" width="19" height="18">Checkpoints</a>
+    </div>
+  </div>
+
+</section>
+
+
+<!-- Overview / teaser -->
+<section class="section" id="overview">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2>Overview</h2>
+    </div>
+    <figure class="figure-plate reveal">
+      <button class="zoom" type="button" data-zoom="./static/images/teaser.png" data-alt="CAMP teaser figure" aria-label="Enlarge the overview figure">
+        <img src="./static/images/teaser.jpg" width="2400" height="1051" alt="CAMP teaser figure: (a) the challenge, (b) the CAMP breakdown into memory and action modules, (c) a CAMP rollout, (d) success improvement over baselines" decoding="async">
+      </button>
+      <span class="zoom-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg>Click to enlarge</span>
+    </figure>
+    <p class="caption reveal">
+      <strong>From 0% to 70% success: a compressed memory of past actions resolves partial observability.</strong>
+      Many manipulation tasks are partially observable, so memoryless policies act on an aliased
+      signal and fail on tasks like Push-T-Multi-Goals (<em>left</em>). CAMP (<em>right</em>)
+      pretrains a memory module &#8496;<sub>&theta;</sub> to reconstruct the past action
+      trajectory, yielding a compressed code <em>z</em> that conditions a diffusion action head
+      and turns the partially observed problem Markovian.
+    </p>
+  </div>
+</section>
+
+
+<!-- Abstract -->
+<section class="section is-band" id="abstract">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2>Abstract</h2>
+    </div>
+    <div class="abstract reveal">
+      <p>
+        Long-horizon, multi-stage manipulation tasks are often partially observable: a single
+        visual observation rarely captures a robot's full action context, including prior
+        attempts, interactions, or progress. Consequently, standard visuomotor policies,
+        vision-language-action models, and world-action-models are prone to struggle in such
+        tasks due to a lack of memory. To address this, we introduce
+        <strong>Compressed Action Memory Policy (CAMP)</strong> based
+        on the insight that a robot's own action history serves as a highly informative,
+        self-supervised signal, enabling the policy to learn a robust, compact history
+        representation. In our approach, we train a memory module to maintain a compressed
+        representation of past actions, forcing it to encode a latent behavioral memory of all
+        the robot's past interactions that can then be used to better contextualize future
+        actions. This allows our approach to implicitly track generalized task progress and
+        learn from failed attempts without any additional supervision, or external oversight.
+        We evaluate CAMP on two novel simulation benchmarks, Memory-T-Bench and
+        Memory-Manip-Bench, on the external RMBench, and on four real-robot tasks. By
+        demonstrating substantial gains over state-of-the-art baselines, CAMP is, to our
+        knowledge, the first policy to demonstrate substantial success on partially observable
+        manipulation tasks purely through learned behavioral memory.
+      </p>
+    </div>
+  </div>
+</section>
+
+
+<!-- Method -->
+<section class="section" id="method">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2>Method</h2>
+      <p class="lede">
+        CAMP gives a visuomotor policy a behavioral memory in two stages. First the memory learns to
+        redraw the robot&rsquo;s own past actions; then a diffusion action head learns to act on what
+        the memory keeps.
+      </p>
+    </div>
+    <figure class="figure-plate method-plate reveal">
+      <button class="zoom" type="button" data-zoom="./static/images/method.svg" data-alt="CAMP method figure" aria-label="Enlarge the method figure">
+        <img src="./static/images/method.svg" width="1400" height="744" alt="CAMP in two stages. Stage 1, pretrain memory: the memory reads the last observation and action, and a decoder redraws the DCT coefficients of all past actions from its hidden state. Stage 2, train action head: a VQ code of the memory state and the current observation condition a diffusion action head that predicts the next action chunk." decoding="async">
+      </button>
+      <span class="zoom-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg>Click to enlarge</span>
+    </figure>
+    <div class="stages reveal">
+      <div class="stage">
+        <div class="stage-head"><span class="stage-num s1">1</span><h3>Pretrain the memory</h3></div>
+        <p>
+          A recurrent memory &#8496;<sub>&theta;</sub> reads the last observation and action
+          (<i>o</i><sub><i>t</i>&minus;1</sub>, <i>a</i><sub><i>t</i>&minus;1</sub>) at every step. From its
+          hidden state <i>h</i><sub><i>t</i></sub>, a small decoder <i>g</i><sub>&phi;</sub> must redraw
+          <strong>all past actions</strong> <i>a</i><sub><i>t</i>&minus;<i>L</i>:<i>t</i>&minus;1</sub>, compressed
+          into their first DCT coefficients <i>c</i><sub><i>t</i></sub>.
+        </p>
+        <p>
+          &#8466;<sub>rec</sub> matches the redraw to the true past, and &#8466;<sub>cons</sub> keeps redraws
+          made at different steps in agreement on the actions they share. To redraw its past, the memory
+          has to keep what the robot already did.
+        </p>
+      </div>
+      <div class="stage">
+        <div class="stage-head"><span class="stage-num s2">2</span><h3>Train the action head</h3></div>
+        <p>
+          A VQ layer snaps <i>h</i><sub><i>t</i></sub> to a code <i>m</i><sub><i>t</i></sub> from a learned
+          codebook. A diffusion action head &epsilon;<sub>&eta;</sub> takes <i>m</i><sub><i>t</i></sub> and the
+          current observation <i>o</i><sub><i>t</i></sub> and predicts the next action chunk
+          <i>a</i><sub><i>t</i>:<i>t</i>+<i>H</i></sub>, trained with &#8466;<sub>DP</sub> + &#8466;<sub>VQ</sub>.
+        </p>
+        <p>
+          The memory stays frozen at first while the policy adapts to it, then it is finetuned together
+          with the policy. It enters the policy as one extra input.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Interactive: push the T in Multi-Goals, watch the DCT memory target redraw the past -->
+<section class="section is-band" id="try-it">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2>Interactive Demo</h2>
+      <p class="lede">
+        This is Multi-Goals from Memory-T-Bench. Push the T onto each of the three green goals
+        <strong>once</strong>, in any order you like. A goal counts when the T covers 95% of it,
+        and covering a goal again fails the task. The demo tells you only when the current overlap is
+        good enough; it keeps no list of goals done, and neither does the picture. You have to remember,
+        and so does a policy. CAMP&rsquo;s memory is trained to redraw its own past actions from a few
+        DCT terms, as the right panel does with yours.
+      </p>
+    </div>
+    <div class="pt-demo reveal" id="pt-demo">
+      <div class="pt-panel pt-world">
+        <div class="pt-head"><h3>What the camera sees</h3><span class="pt-sub">Step <b class="pt-steps">0</b></span></div>
+        <div class="pt-stage">
+          <canvas tabindex="0" role="img" aria-label="Push-T arena with three green goals, a grey T block and a blue pusher. Drag the pusher, or focus here and use the arrow keys."></canvas>
+          <div class="pt-result" aria-hidden="true">
+            <canvas class="pt-confetti" aria-hidden="true"></canvas>
+            <div class="pt-result-card" role="dialog" aria-modal="true" aria-labelledby="pt-result-title">
+              <span class="pt-result-icon pt-icon-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pt-result-icon pt-icon-bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.6"><path d="M7 7l10 10M17 7L7 17"/></svg></span>
+              <h4 id="pt-result-title">Task complete</h4>
+              <p></p>
+              <div class="pt-result-actions">
+                <button type="button" class="btn btn-primary" data-pt-reset><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/></svg>Play again</button>
+                <button type="button" class="btn btn-ghost" data-pt-close>Close</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pt-status">
+          <div class="pt-meter">
+            <div class="pt-meter-row"><span class="pt-meter-label">Overlap</span><span class="pt-meter-val">0.0%</span></div>
+            <div class="pt-meter-bar"><span class="pt-meter-fill"></span><span class="pt-meter-mark" title="95% needed"></span></div>
+          </div>
+          <button type="button" class="pt-reset" data-pt-reset aria-label="New start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/></svg><span>New start</span></button>
+        </div>
+        <p class="pt-msg" aria-live="polite"></p>
+      </div>
+      <div class="pt-panel pt-memory">
+        <div class="pt-head"><h3>What CAMP&rsquo;s memory keeps</h3><span class="pt-sub">last 300 steps</span></div>
+        <div class="pt-stage">
+          <canvas role="img" aria-label="Your past pusher actions, redrawn from DCT terms"></canvas>
+          <p class="pt-empty">Your actions are redrawn here as you push.</p>
+        </div>
+        <ul class="pt-legend">
+          <li><i class="sw-raw"></i>Your full action history</li>
+          <li><i class="sw-redraw"></i>Redrawn from <b data-k-out>32</b> DCT terms</li>
+        </ul>
+        <div class="pt-coeffs">
+          <div class="pt-coeffs-head"><span>DCT terms kept per axis</span><div class="pt-k" role="group" aria-label="DCT terms kept per axis"><button type="button" data-k="4" aria-pressed="false">4</button><button type="button" data-k="8" aria-pressed="false">8</button><button type="button" data-k="16" aria-pressed="false">16</button><button type="button" data-k="32" aria-pressed="true">32</button></div></div>
+          <canvas class="pt-bars" aria-hidden="true"></canvas>
+          <p class="pt-coeffs-foot"><b data-k-out="x2">64</b> numbers kept instead of 600 (300 steps &times; 2 axes).</p>
+        </div>
+      </div>
+    </div>
+    <p class="pt-note reveal">
+      Drag with a mouse or finger, or click the arena and use the arrow keys. Physics, goals and the
+      success rule follow the Multi-Goals environment in the <a href="https://github.com/robo-camp/CAMP" target="_blank" rel="noopener">CAMP code</a>. The right
+      panel shows the exact DCT redraw that the memory is trained to reproduce; no network runs in your
+      browser.
+    </p>
+  </div>
+</section>
+
+
+<div id="simulation">
+
+<!-- Memory-T-Bench Results -->
+<section class="section" id="memory-t-bench">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2>Memory-T-Bench</h2>
+      <p class="lede">
+        Memory-T-Bench comprises four PushT-derived tasks that share the same contact-rich
+        dynamics but cannot be solved from a single frame. Three are
+        <strong>track-task-progress</strong> tasks &mdash; the policy must remember what it has
+        already accomplished &mdash; and one is a <strong>learn-from-failure</strong> task, where
+        it must remember what did <em>not</em> work.
+      </p>
+      <p class="res-links"><a class="res-link" href="https://huggingface.co/datasets/robo-camp/Memory-T-Bench" target="_blank" rel="noopener"><img class="hf-logo" src="./static/images/hf-logo.svg" alt="" width="19" height="18">Memory-T-Bench dataset</a></p>
+      <div class="legend"><span class="legend-item"><span class="tag tag-track">Track Progress</span> 3 tasks</span><span class="legend-item"><span class="tag tag-learn">Learn from Failure</span> 1 task</span><span class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l12 7-5.2 1.6L10.5 17z"/></svg><span class="on-hover">Hover a card for details</span><span class="on-touch">Tap a card for details</span></span></div>
+    </div>
+  </div>
+      <div class="bench-scroller">
+        <button class="bench-arrow bench-prev" type="button" aria-label="Scroll left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="bench-track" id="mtb-track">
+          <article class="bench-item" tabindex="0">
+            <div class="bench-media">
+              <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/memory-t-bench/push_multi_t.jpg" data-title="Memory-T-Bench &middot; Multi-Goals"><source src="./static/videos/memory-t-bench/push_multi_t.mp4" type="video/mp4"></video>
+            </div>
+            <div class="bench-body">
+              <div class="bench-row"><h3 class="bench-name">Multi-Goals</h3><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.6"><path d="M6 9l6 6 6-6"/></svg></span></div>
+              <span class="tag tag-track">Track Progress</span>
+              <div class="tinfo-detail"><div>
+                <p>Push the T-block into three goal regions in any order &mdash; without ever pushing it into the same region twice.</p>
+                <p class="success"><strong>Success:</strong> all three goals reached, each exactly once.</p>
+              </div></div>
+            </div>
+          </article>
+          <article class="bench-item" tabindex="0">
+            <div class="bench-media">
+              <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/memory-t-bench/swap_2_t.jpg" data-title="Memory-T-Bench &middot; Swap-Direct"><source src="./static/videos/memory-t-bench/swap_2_t.mp4" type="video/mp4"></video>
+            </div>
+            <div class="bench-body">
+              <div class="bench-row"><h3 class="bench-name">Swap-Direct</h3><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.6"><path d="M6 9l6 6 6-6"/></svg></span></div>
+              <span class="tag tag-track">Track Progress</span>
+              <div class="tinfo-detail"><div>
+                <p>Two T-blocks must exchange positions, but a mid-episode frame no longer reveals which block started where.</p>
+                <p class="success"><strong>Success:</strong> each block ends in the other's starting position.</p>
+              </div></div>
+            </div>
+          </article>
+          <article class="bench-item" tabindex="0">
+            <div class="bench-media">
+              <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/memory-t-bench/swap_3_t.jpg" data-title="Memory-T-Bench &middot; Swap-Shuffle"><source src="./static/videos/memory-t-bench/swap_3_t.mp4" type="video/mp4"></video>
+            </div>
+            <div class="bench-body">
+              <div class="bench-row"><h3 class="bench-name">Swap-Shuffle</h3><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.6"><path d="M6 9l6 6 6-6"/></svg></span></div>
+              <span class="tag tag-track">Track Progress</span>
+              <div class="tinfo-detail"><div>
+                <p>The same swap as Swap-Direct, but the starting assignment is re-randomized every episode.</p>
+                <p class="success"><strong>Success:</strong> the two blocks exchange positions despite the shuffled start.</p>
+              </div></div>
+            </div>
+          </article>
+          <article class="bench-item" tabindex="0">
+            <div class="bench-media">
+              <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/memory-t-bench/push_frictional_t_3_tracks.jpg" data-title="Memory-T-Bench &middot; Find-Track"><source src="./static/videos/memory-t-bench/push_frictional_t_3_tracks.mp4" type="video/mp4"></video>
+            </div>
+            <div class="bench-body">
+              <div class="bench-row"><h3 class="bench-name">Find-Track</h3><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.6"><path d="M6 9l6 6 6-6"/></svg></span></div>
+              <span class="tag tag-learn">Learn from Failure</span>
+              <div class="tinfo-detail"><div>
+                <p>Three tracks lead to the goal, but two are high-friction and block the T. Reach the goal through the open track &mdash; without retrying a track that already failed.</p>
+                <p class="success"><strong>Success:</strong> the T reaches the goal via the low-friction track, with no repeated failed attempt.</p>
+              </div></div>
+            </div>
+          </article>
+        </div>
+        <button class="bench-arrow bench-next" type="button" aria-label="Scroll right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="bench-progress" aria-hidden="true"><span></span></div>
+  <div class="wrap">
+      <div class="result reveal">
+        <div class="result-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
+        <p><span class="result-label">Result</span><strong>CAMP outperforms Diffusion Policy by over 32.5%</strong> across these four tasks. Because a single observation hides what the robot has already tried or achieved, a memoryless policy stalls; by compressing its own action history into a compact behavioral memory, CAMP recovers this hidden state &mdash; effectively closing the partial-observability gap.</p>
+      </div>
+  </div>
+</section>
+
+
+<!-- Memory-Manip-Bench Results -->
+<section class="section" id="memory-manip-bench">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2>Memory-Manip-Bench</h2>
+      <p class="lede">
+        Memory-Manip-Bench extends the study to seven partially observable 3D
+        manipulation tasks across a range of contact. Six are
+        <strong>learn-from-failure</strong> &mdash; the policy must remember which options
+        already failed &mdash; and one (Swap-Block) requires
+        <strong>tracking task progress</strong>.
+      </p>
+      <p class="res-links"><a class="res-link" href="https://huggingface.co/datasets/robo-camp/Memory-Manip-Bench" target="_blank" rel="noopener"><img class="hf-logo" src="./static/images/hf-logo.svg" alt="" width="19" height="18">Memory-Manip-Bench dataset</a></p>
+      <div class="legend"><span class="legend-item"><span class="tag tag-track">Track Progress</span> 1 task</span><span class="legend-item"><span class="tag tag-learn">Learn from Failure</span> 6 tasks</span><span class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l12 7-5.2 1.6L10.5 17z"/></svg><span class="on-hover">Hover a card for details</span><span class="on-touch">Tap a card for details</span></span></div>
+    </div>
+  </div>
+      <div class="bench-scroller">
+        <button class="bench-arrow bench-prev" type="button" aria-label="Scroll left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="bench-track" id="mmb-track">
+          <article class="bench-item" tabindex="0">
+            <div class="bench-media">
+              <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/memory-manip-bench/swap-block.jpg" data-title="Memory-Manip-Bench &middot; Swap-Block"><source src="./static/videos/memory-manip-bench/swap-block.mp4" type="video/mp4"></video>
+            </div>
+            <div class="bench-body">
+              <div class="bench-row"><h3 class="bench-name">Swap-Block</h3><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.6"><path d="M6 9l6 6 6-6"/></svg></span></div>
+              <span class="tag tag-track">Track Progress</span>
+              <div class="tinfo-detail"><div>
+                <p>Swap two blocks via a buffer spot while recalling their initial positions.</p>
+                <p class="success"><strong>Success:</strong> each block ends in the other's initial position.</p>
+              </div></div>
+            </div>
+          </article>
+          <article class="bench-item" tabindex="0">
+            <div class="bench-media">
+              <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/memory-manip-bench/button-lightbulb.jpg" data-title="Memory-Manip-Bench &middot; Button-Lightbulb"><source src="./static/videos/memory-manip-bench/button-lightbulb.mp4" type="video/mp4"></video>
+            </div>
+            <div class="bench-body">
+              <div class="bench-row"><h3 class="bench-name">Button-Lightbulb</h3><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.6"><path d="M6 9l6 6 6-6"/></svg></span></div>
+              <span class="tag tag-learn">Learn from Failure</span>
+              <div class="tinfo-detail"><div>
+                <p>Probe buttons to infer a hidden one-to-one button&ndash;bulb mapping, then light the bulb with the red base.</p>
+                <p class="success"><strong>Success:</strong> the lightbulb is activated using the inferred mapping.</p>
+              </div></div>
+            </div>
+          </article>
+          <article class="bench-item" tabindex="0">
+            <div class="bench-media">
+              <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/memory-manip-bench/uncover-block.jpg" data-title="Memory-Manip-Bench &middot; Uncover-Blocks"><source src="./static/videos/memory-manip-bench/uncover-block.mp4" type="video/mp4"></video>
+            </div>
+            <div class="bench-body">
+              <div class="bench-row"><h3 class="bench-name">Uncover-Blocks</h3><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.6"><path d="M6 9l6 6 6-6"/></svg></span></div>
+              <span class="tag tag-learn">Learn from Failure</span>
+              <div class="tinfo-detail"><div>
+                <p>Lift each look-alike cover once, moving on the moment nothing is found beneath it.</p>
+                <p class="success"><strong>Success:</strong> the hidden target is uncovered without re-checking a cover.</p>
+              </div></div>
+            </div>
+          </article>
+          <article class="bench-item" tabindex="0">
+            <div class="bench-media">
+              <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/memory-manip-bench/lego-stack.jpg" data-title="Memory-Manip-Bench &middot; Stack-Lego"><source src="./static/videos/memory-manip-bench/lego-stack.mp4" type="video/mp4"></video>
+            </div>
+            <div class="bench-body">
+              <div class="bench-row"><h3 class="bench-name">Stack-Lego</h3><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.6"><path d="M6 9l6 6 6-6"/></svg></span></div>
+              <span class="tag tag-learn">Learn from Failure</span>
+              <div class="tinfo-detail"><div>
+                <p>Attempt a stack to discover which of the two blocks has a stackable bottom.</p>
+                <p class="success"><strong>Success:</strong> the stackable block is identified and stacked.</p>
+              </div></div>
+            </div>
+          </article>
+          <article class="bench-item" tabindex="0">
+            <div class="bench-media">
+              <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/memory-manip-bench/probe-insert.jpg" data-title="Memory-Manip-Bench &middot; Probe-Insert"><source src="./static/videos/memory-manip-bench/probe-insert.mp4" type="video/mp4"></video>
+            </div>
+            <div class="bench-body">
+              <div class="bench-row"><h3 class="bench-name">Probe-Insert</h3><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.6"><path d="M6 9l6 6 6-6"/></svg></span></div>
+              <span class="tag tag-learn">Learn from Failure</span>
+              <div class="tinfo-detail"><div>
+                <p>Probe three holes until finding the one that accepts the peg at full depth.</p>
+                <p class="success"><strong>Success:</strong> the peg is fully inserted into the accepting hole.</p>
+              </div></div>
+            </div>
+          </article>
+          <article class="bench-item" tabindex="0">
+            <div class="bench-media">
+              <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/memory-manip-bench/find-soda.jpg" data-title="Memory-Manip-Bench &middot; Find-Soda"><source src="./static/videos/memory-manip-bench/find-soda.mp4" type="video/mp4"></video>
+            </div>
+            <div class="bench-body">
+              <div class="bench-row"><h3 class="bench-name">Find-Soda</h3><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.6"><path d="M6 9l6 6 6-6"/></svg></span></div>
+              <span class="tag tag-learn">Learn from Failure</span>
+              <div class="tinfo-detail"><div>
+                <p>Open closed drawers one at a time, skipping any already found empty, until the soda is located.</p>
+                <p class="success"><strong>Success:</strong> the soda is found without re-opening an empty drawer.</p>
+              </div></div>
+            </div>
+          </article>
+          <article class="bench-item" tabindex="0">
+            <div class="bench-media">
+              <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/memory-manip-bench/open-door.jpg" data-title="Memory-Manip-Bench &middot; Open-Door"><source src="./static/videos/memory-manip-bench/open-door.mp4" type="video/mp4"></video>
+            </div>
+            <div class="bench-body">
+              <div class="bench-row"><h3 class="bench-name">Open-Door</h3><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.6"><path d="M6 9l6 6 6-6"/></svg></span></div>
+              <span class="tag tag-learn">Learn from Failure</span>
+              <div class="tinfo-detail"><div>
+                <p>Only one of the three doors is unlocked; try the doors not yet opened, skipping any already found locked, until one opens.</p>
+                <p class="success"><strong>Success:</strong> the unlocked door is opened without re-trying a locked door.</p>
+              </div></div>
+            </div>
+          </article>
+        </div>
+        <button class="bench-arrow bench-next" type="button" aria-label="Scroll right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="bench-progress" aria-hidden="true"><span></span></div>
+  <div class="wrap">
+      <div class="result reveal">
+        <div class="result-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
+        <p><span class="result-label">Result</span><strong>CAMP reaches the highest average success of 64.3%</strong> &mdash; over 23% above the strongest baseline &mdash; and wins six of the seven tasks.</p>
+      </div>
+  </div>
+</section>
+
+
+<!-- RMBench Results -->
+<section class="section" id="rmbench">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2>RMBench</h2>
+      <p class="lede">
+        <a href="https://rmbench.github.io/" target="_blank" rel="noopener">RMBench</a> is an
+        external dual-arm memory benchmark of nine tasks, with 50 demonstrations per task and
+        evaluation on unseen layouts. Seven are <strong>track-task-progress</strong> tasks and
+        two (Battery-Try and Blocks-Ranking-Try) are <strong>learn-from-failure</strong>.
+      </p>
+      <p class="res-links"><a class="res-link" href="https://huggingface.co/robo-camp/CAMP-RMBench-Checkpoints" target="_blank" rel="noopener"><img class="hf-logo" src="./static/images/hf-logo.svg" alt="" width="19" height="18">CAMP checkpoints for all nine tasks</a></p>
+      <div class="legend"><span class="legend-item"><span class="tag tag-track">Track Progress</span> 7 tasks</span><span class="legend-item"><span class="tag tag-learn">Learn from Failure</span> 2 tasks</span><span class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l12 7-5.2 1.6L10.5 17z"/></svg><span class="on-hover">Hover a card for details</span><span class="on-touch">Tap a card for details</span></span></div>
+    </div>
+  </div>
+      <div class="bench-scroller">
+        <button class="bench-arrow bench-prev" type="button" aria-label="Scroll left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="bench-track" id="rmb-track">
+          <article class="bench-item" tabindex="0">
+            <div class="bench-media is-43">
+              <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/rmbench/observe-and-pickup.jpg" data-title="RMBench &middot; Observe-and-Pick-Up"><source src="./static/videos/rmbench/observe-and-pickup.mp4" type="video/mp4"></video>
+            </div>
+            <div class="bench-body">
+              <div class="bench-row"><h3 class="bench-name">Observe-and-Pick-Up</h3><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.6"><path d="M6 9l6 6 6-6"/></svg></span></div>
+              <span class="tag tag-track">Track Progress</span>
+              <div class="tinfo-detail"><div>
+                <p>The target object is shown briefly before a wall hides it; the robot must then pick the matching object from among distractors.</p>
+                <p class="success"><strong>Success:</strong> the object matching the hidden target is picked up.</p>
+              </div></div>
+            </div>
+          </article>
+          <article class="bench-item" tabindex="0">
+            <div class="bench-media is-43">
+              <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/rmbench/rearrange-blocks.jpg" data-title="RMBench &middot; Rearrange-Blocks"><source src="./static/videos/rmbench/rearrange-blocks.mp4" type="video/mp4"></video>
+            </div>
+            <div class="bench-body">
+              <div class="bench-row"><h3 class="bench-name">Rearrange-Blocks</h3><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.6"><path d="M6 9l6 6 6-6"/></svg></span></div>
+              <span class="tag tag-track">Track Progress</span>
+              <div class="tinfo-detail"><div>
+                <p>Fill the originally empty mat, then place the second block between the mats &mdash; recalling which mat was empty at the start.</p>
+                <p class="success"><strong>Success:</strong> both blocks end in the required spots.</p>
+              </div></div>
+            </div>
+          </article>
+          <article class="bench-item" tabindex="0">
+            <div class="bench-media is-43">
+              <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/rmbench/put-back-block.jpg" data-title="RMBench &middot; Put-Back-Block"><source src="./static/videos/rmbench/put-back-block.mp4" type="video/mp4"></video>
+            </div>
+            <div class="bench-body">
+              <div class="bench-row"><h3 class="bench-name">Put-Back-Block</h3><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.6"><path d="M6 9l6 6 6-6"/></svg></span></div>
+              <span class="tag tag-track">Track Progress</span>
+              <div class="tinfo-detail"><div>
+                <p>Carry the block to the center pad, press the button, then return the block to the pad it came from &mdash; which the current frame no longer reveals.</p>
+                <p class="success"><strong>Success:</strong> the block is back on its original pad.</p>
+              </div></div>
+            </div>
+          </article>
+          <article class="bench-item" tabindex="0">
+            <div class="bench-media is-43">
+              <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/rmbench/swap-blocks.jpg" data-title="RMBench &middot; Swap-Blocks"><source src="./static/videos/rmbench/swap-blocks.mp4" type="video/mp4"></video>
+            </div>
+            <div class="bench-body">
+              <div class="bench-row"><h3 class="bench-name">Swap-Blocks</h3><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.6"><path d="M6 9l6 6 6-6"/></svg></span></div>
+              <span class="tag tag-track">Track Progress</span>
+              <div class="tinfo-detail"><div>
+                <p>Exchange two blocks via a spare basket; their original positions are not visible mid-episode.</p>
+                <p class="success"><strong>Success:</strong> each block ends in the other's starting position.</p>
+              </div></div>
+            </div>
+          </article>
+          <article class="bench-item" tabindex="0">
+            <div class="bench-media is-43">
+              <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/rmbench/swap-t.jpg" data-title="RMBench &middot; Swap-T"><source src="./static/videos/rmbench/swap-t.mp4" type="video/mp4"></video>
+            </div>
+            <div class="bench-body">
+              <div class="bench-row"><h3 class="bench-name">Swap-T</h3><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.6"><path d="M6 9l6 6 6-6"/></svg></span></div>
+              <span class="tag tag-track">Track Progress</span>
+              <div class="tinfo-detail"><div>
+                <p>Exchange two T-blocks whose original positions are not visible mid-episode.</p>
+                <p class="success"><strong>Success:</strong> each T-block ends in the other's starting pose.</p>
+              </div></div>
+            </div>
+          </article>
+          <article class="bench-item" tabindex="0">
+            <div class="bench-media is-43">
+              <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/rmbench/battery-try.jpg" data-title="RMBench &middot; Battery-Try"><source src="./static/videos/rmbench/battery-try.mp4" type="video/mp4"></video>
+            </div>
+            <div class="bench-body">
+              <div class="bench-row"><h3 class="bench-name">Battery-Try</h3><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.6"><path d="M6 9l6 6 6-6"/></svg></span></div>
+              <span class="tag tag-learn">Learn from Failure</span>
+              <div class="tinfo-detail"><div>
+                <p>Insert two batteries whose correct polarity is hidden, flipping only the ones that were rejected.</p>
+                <p class="success"><strong>Success:</strong> both batteries are inserted with the correct polarity.</p>
+              </div></div>
+            </div>
+          </article>
+          <article class="bench-item" tabindex="0">
+            <div class="bench-media is-43">
+              <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/rmbench/blocks-ranking-try.jpg" data-title="RMBench &middot; Blocks-Ranking-Try"><source src="./static/videos/rmbench/blocks-ranking-try.mp4" type="video/mp4"></video>
+            </div>
+            <div class="bench-body">
+              <div class="bench-row"><h3 class="bench-name">Blocks-Ranking-Try</h3><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.6"><path d="M6 9l6 6 6-6"/></svg></span></div>
+              <span class="tag tag-learn">Learn from Failure</span>
+              <div class="tinfo-detail"><div>
+                <p>Order three blocks of unknown rank by swapping pairs and pressing a check button, using each verdict to avoid repeating a failed arrangement.</p>
+                <p class="success"><strong>Success:</strong> the check button confirms the correct order.</p>
+              </div></div>
+            </div>
+          </article>
+          <article class="bench-item" tabindex="0">
+            <div class="bench-media is-43">
+              <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/rmbench/cover-blocks.jpg" data-title="RMBench &middot; Cover-Blocks"><source src="./static/videos/rmbench/cover-blocks.mp4" type="video/mp4"></video>
+            </div>
+            <div class="bench-body">
+              <div class="bench-row"><h3 class="bench-name">Cover-Blocks</h3><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.6"><path d="M6 9l6 6 6-6"/></svg></span></div>
+              <span class="tag tag-track">Track Progress</span>
+              <div class="tinfo-detail"><div>
+                <p>Cover three blocks with identical covers, then re-open them in a prescribed color order &mdash; remembering what lies under each cover.</p>
+                <p class="success"><strong>Success:</strong> the covers are lifted in the prescribed color order.</p>
+              </div></div>
+            </div>
+          </article>
+          <article class="bench-item" tabindex="0">
+            <div class="bench-media is-43">
+              <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/rmbench/press-button.jpg" data-title="RMBench &middot; Press-Button"><source src="./static/videos/rmbench/press-button.mp4" type="video/mp4"></video>
+            </div>
+            <div class="bench-body">
+              <div class="bench-row"><h3 class="bench-name">Press-Button</h3><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.6"><path d="M6 9l6 6 6-6"/></svg></span></div>
+              <span class="tag tag-track">Track Progress</span>
+              <div class="tinfo-detail"><div>
+                <p>Read two number cards and press each button exactly that many times before confirming &mdash; counting its own presses.</p>
+                <p class="success"><strong>Success:</strong> each button is pressed the shown number of times, then confirmed.</p>
+              </div></div>
+            </div>
+          </article>
+        </div>
+        <button class="bench-arrow bench-next" type="button" aria-label="Scroll right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="bench-progress" aria-hidden="true"><span></span></div>
+  <div class="wrap">
+      <div class="result reveal">
+        <div class="result-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
+        <p><span class="result-label">Result</span><strong>Trained from scratch, CAMP reaches the best average success of 52.3%</strong> &mdash; 10.6 points above the best prior method &mdash; with 100% on Rearrange-Blocks, Put-Back-Block and Blocks-Ranking-Try and 97% on Battery-Try.</p>
+      </div>
+  </div>
+</section>
+
+</div><!-- /#simulation -->
+
+
+<!-- Real-Robot Results: method comparison grid -->
+<section class="section is-band" id="real-robot">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2>Real-Robot Experiments</h2>
+      <p class="lede">
+        We compare <strong>CAMP (Ours)</strong> against ACT, DP,
+        &pi;<sub>0.5</sub>, Long-context Diffusion Policy (LDP), and Causal Diffusion Policy
+        (CDP) across four real-robot manipulation tasks.
+      </p>
+      <div class="method-legend">
+        <span class="legend-group is-ours"><span class="mchip"><span>CAMP (Ours)</span></span></span>
+        <span class="legend-group"><b>Memoryless</b><span class="mchip"><span>ACT</span></span><span class="mchip"><span>DP</span></span><span class="mchip"><span>&pi;<sub>0.5</sub></span></span></span>
+        <span class="legend-group"><b>History window</b><span class="mchip"><span>LDP</span></span><span class="mchip"><span>CDP</span></span></span>
+      </div>
+      <div class="legend"><span class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l12 7-5.2 1.6L10.5 17z"/></svg><span class="on-hover">Hover a clip to scrub through it or open it larger</span><span class="on-touch">Tap a clip to open it larger with playback controls</span></span></div>
+    </div>
+
+    <article class="task-plate reveal" id="task-swap-can">
+      <header class="task-head">
+        <div class="task-title"><span class="task-num">01</span><h3>Swap Can</h3><span class="tag tag-track">Track Progress</span></div>
+        <div class="task-desc">
+          <p>Swap two cans via a <strong>buffer</strong> spot while <strong>recalling their initial positions</strong>.</p>
+          <p class="success"><strong>Success:</strong> each can ends in the other's initial position.</p>
+        </div>
+      </header>
+      <div class="method-grid">
+        <div class="method-card is-ours">
+          <div class="method-label"><span>CAMP (Ours)</span></div>
+          <div class="method-media">
+            <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/real/swap-can/camp.jpg" data-title="Swap Can &middot; CAMP (Ours)"><source src="./static/videos/real/swap-can/camp.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="method-card">
+          <div class="method-label"><span>ACT</span></div>
+          <div class="method-media">
+            <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/real/swap-can/act.jpg" data-title="Swap Can &middot; ACT"><source src="./static/videos/real/swap-can/act.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="method-card">
+          <div class="method-label"><span>DP</span></div>
+          <div class="method-media">
+            <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/real/swap-can/dp.jpg" data-title="Swap Can &middot; DP"><source src="./static/videos/real/swap-can/dp.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="method-card">
+          <div class="method-label"><span>&pi;<sub>0.5</sub></span></div>
+          <div class="method-media">
+            <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/real/swap-can/pi.jpg" data-title="Swap Can &middot; &pi;0.5"><source src="./static/videos/real/swap-can/pi.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="method-card">
+          <div class="method-label"><span>LDP</span></div>
+          <div class="method-media">
+            <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/real/swap-can/ldp.jpg" data-title="Swap Can &middot; LDP"><source src="./static/videos/real/swap-can/ldp.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="method-card">
+          <div class="method-label"><span>CDP</span></div>
+          <div class="method-media">
+            <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/real/swap-can/cdp.jpg" data-title="Swap Can &middot; CDP"><source src="./static/videos/real/swap-can/cdp.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="task-plate reveal" id="task-wipe-plate">
+      <header class="task-head">
+        <div class="task-title"><span class="task-num">02</span><h3>Wipe Plate</h3><span class="tag tag-track">Track Progress</span></div>
+        <div class="task-desc">
+          <p>Wipe a random plate with a random brush and return it, then wipe the <strong>other</strong> plate with the <strong>other</strong> brush &mdash; a choice the current frame <strong>doesn&rsquo;t reveal</strong>.</p>
+          <p class="success"><strong>Success:</strong> both plates are wiped, each with a different brush.</p>
+        </div>
+      </header>
+      <div class="method-grid">
+        <div class="method-card is-ours">
+          <div class="method-label"><span>CAMP (Ours)</span></div>
+          <div class="method-media">
+            <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/real/wipe-plate/camp.jpg" data-title="Wipe Plate &middot; CAMP (Ours)"><source src="./static/videos/real/wipe-plate/camp.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="method-card">
+          <div class="method-label"><span>ACT</span></div>
+          <div class="method-media">
+            <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/real/wipe-plate/act.jpg" data-title="Wipe Plate &middot; ACT"><source src="./static/videos/real/wipe-plate/act.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="method-card">
+          <div class="method-label"><span>DP</span></div>
+          <div class="method-media">
+            <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/real/wipe-plate/dp.jpg" data-title="Wipe Plate &middot; DP"><source src="./static/videos/real/wipe-plate/dp.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="method-card">
+          <div class="method-label"><span>&pi;<sub>0.5</sub></span></div>
+          <div class="method-media">
+            <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/real/wipe-plate/pi.jpg" data-title="Wipe Plate &middot; &pi;0.5"><source src="./static/videos/real/wipe-plate/pi.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="method-card">
+          <div class="method-label"><span>LDP</span></div>
+          <div class="method-media">
+            <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/real/wipe-plate/ldp.jpg" data-title="Wipe Plate &middot; LDP"><source src="./static/videos/real/wipe-plate/ldp.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="method-card">
+          <div class="method-label"><span>CDP</span></div>
+          <div class="method-media">
+            <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/real/wipe-plate/cdp.jpg" data-title="Wipe Plate &middot; CDP"><source src="./static/videos/real/wipe-plate/cdp.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="task-plate reveal" id="task-push-t-multi-goals">
+      <header class="task-head">
+        <div class="task-title"><span class="task-num">03</span><h3>Push-T-Multi-Goals</h3><span class="tag tag-track">Track Progress</span></div>
+        <div class="task-desc">
+          <p>Push the T-block into <strong>three goal regions</strong> in any order, <strong>without repeating</strong> one.</p>
+          <p class="success"><strong>Success:</strong> all three goals reached, each exactly once.</p>
+        </div>
+      </header>
+      <div class="method-grid">
+        <div class="method-card is-ours">
+          <div class="method-label"><span>CAMP (Ours)</span></div>
+          <div class="method-media">
+            <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/real/push-t-multi-goals/camp.jpg" data-title="Push-T-Multi-Goals &middot; CAMP (Ours)"><source src="./static/videos/real/push-t-multi-goals/camp.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="method-card">
+          <div class="method-label"><span>ACT</span></div>
+          <div class="method-media">
+            <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/real/push-t-multi-goals/act.jpg" data-title="Push-T-Multi-Goals &middot; ACT"><source src="./static/videos/real/push-t-multi-goals/act.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="method-card">
+          <div class="method-label"><span>DP</span></div>
+          <div class="method-media">
+            <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/real/push-t-multi-goals/dp.jpg" data-title="Push-T-Multi-Goals &middot; DP"><source src="./static/videos/real/push-t-multi-goals/dp.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="method-card">
+          <div class="method-label"><span>&pi;<sub>0.5</sub></span></div>
+          <div class="method-media">
+            <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/real/push-t-multi-goals/pi.jpg" data-title="Push-T-Multi-Goals &middot; &pi;0.5"><source src="./static/videos/real/push-t-multi-goals/pi.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="method-card">
+          <div class="method-label"><span>LDP</span></div>
+          <div class="method-media">
+            <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/real/push-t-multi-goals/ldp.jpg" data-title="Push-T-Multi-Goals &middot; LDP"><source src="./static/videos/real/push-t-multi-goals/ldp.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="method-card">
+          <div class="method-label"><span>CDP</span></div>
+          <div class="method-media">
+            <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/real/push-t-multi-goals/cdp.jpg" data-title="Push-T-Multi-Goals &middot; CDP"><source src="./static/videos/real/push-t-multi-goals/cdp.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="task-plate reveal" id="task-probe-insert">
+      <header class="task-head">
+        <div class="task-title"><span class="task-num">04</span><h3>Probe Insert</h3><span class="tag tag-learn">Learn from Failure</span></div>
+        <div class="task-desc">
+          <p><strong>Probe</strong> three holes until finding the one that accepts the peg at <strong>full depth</strong>.</p>
+          <p class="success"><strong>Success:</strong> the peg is fully inserted into the accepting hole.</p>
+        </div>
+      </header>
+      <div class="method-grid">
+        <div class="method-card is-ours">
+          <div class="method-label"><span>CAMP (Ours)</span></div>
+          <div class="method-media">
+            <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/real/probe-insert/camp.jpg" data-title="Probe Insert &middot; CAMP (Ours)"><source src="./static/videos/real/probe-insert/camp.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="method-card">
+          <div class="method-label"><span>ACT</span></div>
+          <div class="method-media">
+            <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/real/probe-insert/act.jpg" data-title="Probe Insert &middot; ACT"><source src="./static/videos/real/probe-insert/act.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="method-card">
+          <div class="method-label"><span>DP</span></div>
+          <div class="method-media">
+            <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/real/probe-insert/dp.jpg" data-title="Probe Insert &middot; DP"><source src="./static/videos/real/probe-insert/dp.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="method-card">
+          <div class="method-label"><span>&pi;<sub>0.5</sub></span></div>
+          <div class="method-media">
+            <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/real/probe-insert/pi.jpg" data-title="Probe Insert &middot; &pi;0.5"><source src="./static/videos/real/probe-insert/pi.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="method-card">
+          <div class="method-label"><span>LDP</span></div>
+          <div class="method-media">
+            <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/real/probe-insert/ldp.jpg" data-title="Probe Insert &middot; LDP"><source src="./static/videos/real/probe-insert/ldp.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="method-card">
+          <div class="method-label"><span>CDP</span></div>
+          <div class="method-media">
+            <video class="cmp-video" muted loop playsinline preload="none" poster="./static/videos/real/probe-insert/cdp.jpg" data-title="Probe Insert &middot; CDP"><source src="./static/videos/real/probe-insert/cdp.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+      </div>
+    </article>
+
+      <div class="result reveal">
+        <div class="result-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
+        <p><span class="result-label">Result</span><strong>The memory gap is even larger on the real robot.</strong> Every memoryless baseline (ACT, DP, &pi;<sub>0.5</sub>) scores 0/10 on Push-T-Multi-Goals, Swap-Can, and Wipe-Plate, while <strong>CAMP reaches 7/10 on each</strong>. A bounded history window recovers only part of the gap: LDP fails on every task, and CDP succeeds only on Swap-Can (3/10) and Probe-Insert (7/15). CAMP is the only method that consistently completes all four tasks.</p>
+      </div>
+
+    <p class="note">For more details and insights, please refer to the paper.</p>
+  </div>
+</section>
+
+
+<!-- Limitations and Conclusion -->
+<section class="section" id="conclusion">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2>Limitations and Conclusion</h2>
+    </div>
+    <div class="duo">
+      <div class="duo-card is-main reveal">
+        <h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/></svg></span>Conclusion</h3>
+        <p>
+          We introduced <strong>CAMP</strong>, a memory-augmented
+          visuomotor policy for long-horizon, multi-stage manipulation under partial observability
+          that turns the robot's own action history into a scalable, self-supervised learning
+          signal. <strong>CAMP</strong> demonstrates consistent gains
+          across Memory-T-Bench, Memory-Manip-Bench, RMBench, and multiple challenging real-robot
+          tasks.
+        </p>
+      </div>
+      <div class="duo-card is-limits reveal">
+        <h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg></span>Limitations</h3>
+        <p>
+          Limitations remain. Tasks requiring extremely-long-horizon memory are still challenging
+          for our method. Thus, extending CAMP to support such long-horizon memory is a natural
+          avenue for future work.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand"><img src="./static/images/favicon.svg" alt="">CAMP <span>&middot; Remember what you did?</span></div>
+    <p style="margin:0">
+      Website template borrowed from
+      <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>, licensed under
+      <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+    </p>
+    <a class="to-top" href="#top">Back to top <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
+  </div>
+</footer>
+
+</body>
+</html>
